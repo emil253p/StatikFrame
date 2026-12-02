@@ -178,6 +178,10 @@ public:
         return total_direct_size;
     }
 
+    /// The direct memory size told to the title: all of it, or, with SHADPS4_HIDE_EXTRA_DMEM=1,
+    /// without the extra memory (see the definition).
+    u64 GetReportedDirectSize() const;
+
     u64 GetTotalFlexibleSize() const {
         return total_flexible_size;
     }

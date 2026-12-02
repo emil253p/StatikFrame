@@ -4,6 +4,7 @@
 #include "common/alignment.h"
 #include "common/assert.h"
 #include "common/debug.h"
+#include <cstdlib>
 #ifndef _WIN32
 #include <unistd.h>
 #endif
@@ -233,6 +234,24 @@ PAddr MemoryManager::PoolExpand(PAddr search_start, PAddr search_end, u64 size, 
     pool_budget += size;
 
     return mapping_start;
+}
+
+u64 MemoryManager::GetReportedDirectSize() const {
+    // SHADPS4_HIDE_EXTRA_DMEM=1: the title is told the console's own direct memory size, not
+    // the extra memory's. An engine that sizes its pools from that size (Unreal on PS4: given
+    // 2 GB more, Statik claimed it too and its render thread still ran out at 280%) keeps them
+    // as on the console, and the extra memory stays free for what comes on top: a search up to
+    // the console's own end reaches into it (see Allocate) once the rest is taken.
+    static const bool hide = [] {
+        const char* value = std::getenv("SHADPS4_HIDE_EXTRA_DMEM");
+        return value != nullptr && value[0] == '1';
+    }();
+    const u64 extra_dmem =
+        static_cast<u64>(std::max(EmulatorSettings.GetExtraDmemInMBytes(), 0)) * 1_MB;
+    if (!hide || extra_dmem == 0 || extra_dmem >= total_direct_size) {
+        return total_direct_size;
+    }
+    return total_direct_size - extra_dmem;
 }
 
 PAddr MemoryManager::Allocate(PAddr search_start, PAddr search_end, u64 size, u64 alignment,

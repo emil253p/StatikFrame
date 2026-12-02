@@ -33,7 +33,7 @@ static bool g_alias_dmem = false;
 u64 PS4_SYSV_ABI sceKernelGetDirectMemorySize() {
     LOG_TRACE(Kernel_Vmm, "called");
     const auto* memory = Core::Memory::Instance();
-    return memory->GetTotalDirectSize();
+    return memory->GetReportedDirectSize();
 }
 
 s32 PS4_SYSV_ABI sceKernelEnableDmemAliasing() {

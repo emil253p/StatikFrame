@@ -164,9 +164,7 @@ function Get-FrameRateRefresh([string]$rate) {
 # How sharp the game draws, in the same file: Statik's PSVR settings give each eye a percentage
 # of the headset's 960x1080 panel, 145% on a base PS4 (1392x1566) and 180% on a PS4 Pro
 # (1728x1944). "game" leaves that as it is; a number is the percentage for the mode played.
-# (No more than 260%: at 280% Statik runs out of the console's direct memory entering some
-# levels, and more memory does not help, the engine sizes its pools to whatever there is.)
-$resolutionScales = @("game", "200", "220", "240", "260")
+$resolutionScales = @("game", "200", "220", "240", "260", "280", "300")
 function Get-ResolutionScale {
     $scale = Setting "resolution" "260"
     if ($resolutionScales -contains $scale) { return $scale }
@@ -174,13 +172,15 @@ function Get-ResolutionScale {
 }
 # The game sizes its picture buffers for its own sharpness (at most 180%, a PS4 Pro's); sharper,
 # they need more of the console's direct (GPU) memory than it has, and the game stops when it
-# runs out. The emulator gives it this much more (MB).
+# runs out (Statik at 280% entering a level). The emulator gives it this much more (MB).
 function Get-ExtraMemory([string]$scale) {
     switch ($scale) {
         "200" { return 512 }
         "220" { return 768 }
         "240" { return 1024 }
         "260" { return 1536 }
+        "280" { return 2048 }
+        "300" { return 2560 }
     }
     return 0
 }
@@ -987,6 +987,10 @@ if (-not $env:SHADPS4_EXTRA_DMEM_MB) {
     $extraMemory = Get-ExtraMemory $resolutionChosen
     if ($extraMemory -gt 0) { $env:SHADPS4_EXTRA_DMEM_MB = [string]$extraMemory }
 }
+# The game is told the console's own memory size, so that Unreal sizes its pools as on the
+# console instead of claiming the extra memory too (it did, and still ran out at 280%); the
+# extra memory is there for what its sharper buffers need on top.
+$env:SHADPS4_HIDE_EXTRA_DMEM = "1"
 
 # --- what is there ----------------------------------------------------------------------------
 Say "Statik: Institute of Retention - PC VR" "Cyan"
