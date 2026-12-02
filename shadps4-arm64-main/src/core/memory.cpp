@@ -240,6 +240,16 @@ PAddr MemoryManager::Allocate(PAddr search_start, PAddr search_end, u64 size, u6
     std::scoped_lock lk{mutex, unmap_mutex};
     alignment = alignment > 0 ? alignment : 16_KB;
 
+    // A title that searches up to the end of the console's own direct memory means all of it:
+    // the extra memory given to it (extra_dmem_in_mbytes) lies after that end, so its search
+    // reaches there too. (Statik drawn sharper than on a PS4 Pro searched up to the console's
+    // end and stopped when that was full, with 2 GB more free after it.)
+    const u64 extra_dmem = static_cast<u64>(std::max(EmulatorSettings.GetExtraDmemInMBytes(), 0)) * 1_MB;
+    if (extra_dmem != 0 && extra_dmem < total_direct_size &&
+        search_end >= total_direct_size - extra_dmem && search_end < total_direct_size) {
+        search_end = total_direct_size;
+    }
+
     auto dmem_area = FindDmemArea(search_start);
     auto mapping_start =
         Common::AlignUp(std::max<PAddr>(search_start, dmem_area->second.base), alignment);
@@ -261,7 +271,10 @@ PAddr MemoryManager::Allocate(PAddr search_start, PAddr search_end, u64 size, u6
 
     if (dmem_area == dmem_map.end() || mapping_end > search_end) {
         // There are no suitable mappings in this range
-        LOG_ERROR(Kernel_Vmm, "Unable to find free direct memory area: size = {:#x}", size);
+        LOG_ERROR(Kernel_Vmm,
+                  "Unable to find free direct memory area: size = {:#x}, alignment = {:#x}, "
+                  "searched {:#x} - {:#x} of {:#x}",
+                  size, alignment, search_start, search_end, total_direct_size);
         return -1;
     }
 
