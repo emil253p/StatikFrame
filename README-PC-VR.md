@@ -60,10 +60,11 @@ installation paths short.
   in the game's folder; choosing 60 fps removes it. 120 fps needs a fast PC.
 - **Show this window at every start**: untick to skip the menu next time.
 
-- **Sharpness**: the game's own, or 200% to 300% in steps of 20% (260% is the
-  default). Statik's PSVR settings draw each eye at a percentage of the 960×1080
+- **Sharpness**: the game's own, or 200% to 260% in steps of 20% (260% is the
+  default and the most: at 280% the game runs out of the console's memory
+  entering some levels, and giving it more does not help). Statik's PSVR settings draw each eye at a percentage of the 960×1080
   panel: 145% on a base PS4, 180% on a PS4 Pro. 260% is 2496×2808 an eye in Pro
-  mode, 300% is 2880×3240. The launcher writes it to
+  mode. The launcher writes it to
   the same `engine.ini` (`bOverrideScreenPercentage`, `ScreenPercentage`,
   `ScreenPercentageNeo`). The emulator log states the size the game actually
   draws (`The title's first picture handed to the headset`).
