@@ -16,20 +16,21 @@ concurrency:
 
 jobs:
   windows:
-    runs-on: windows-latest
+    # Visual Studio 2022 (MSVC 14.4x), with which this tree builds: windows-latest moved to
+    # Visual Studio 2026 in late 2026, whose C++ library refuses Clang 21 and, with Clang 22,
+    # the bundled OpenAL (std::views::transform over a member function pointer).
+    runs-on: windows-2022
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
 
-      # Visual Studio 2026's C++ library (on windows-latest since late 2026) refuses Clang
-      # older than 22 ("error STL1000: Unexpected compiler version, expected Clang 22 or
-      # newer"). The official installer, unpacked quietly into the runner's temp folder.
+      # LLVM's official installer, unpacked quietly into the runner's temp folder.
       - name: Install LLVM
         shell: pwsh
         run: |
-          $version = '22.1.8'
+          $version = '21.1.8'
           $dir = Join-Path $env:RUNNER_TEMP 'llvm'
           $installer = Join-Path $env:RUNNER_TEMP "LLVM-$version-win64.exe"
           Invoke-WebRequest "https://github.com/llvm/llvm-project/releases/download/llvmorg-$version/LLVM-$version-win64.exe" -OutFile $installer
