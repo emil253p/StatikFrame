@@ -304,6 +304,18 @@ void Emulator::Run(std::filesystem::path file, std::vector<std::string> args,
     if (const char* neo = std::getenv("SHADPS4_NEO_MODE"); neo != nullptr && neo[0] != '\0') {
         EmulatorSettings.SetNeo(neo[0] != '0', true);
     }
+    // SHADPS4_EXTRA_DMEM_MB: at least this much more direct (GPU) memory than the console has,
+    // for a title drawn sharper than its own: its picture buffers grow with it, and Statik at
+    // 280% ran out of it entering a level ("Unable to find free direct memory area").
+    // More from the configuration files stays.
+    if (const char* extra = std::getenv("SHADPS4_EXTRA_DMEM_MB"); extra != nullptr) {
+        const int wanted = std::atoi(extra);
+        if (wanted > EmulatorSettings.GetExtraDmemInMBytes()) {
+            EmulatorSettings.SetExtraDmemInMBytes(wanted, true);
+            LOG_INFO(Core, "The title's direct memory grows by {} MB, for its sharper picture",
+                     wanted);
+        }
+    }
 
     auto guest_eboot_path = "/app0/" + eboot_name.generic_string();
     const auto eboot_path = mnt->GetHostPath(guest_eboot_path);

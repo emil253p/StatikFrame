@@ -170,6 +170,20 @@ function Get-ResolutionScale {
     if ($resolutionScales -contains $scale) { return $scale }
     return "260"
 }
+# The game sizes its picture buffers for its own sharpness (at most 180%, a PS4 Pro's); sharper,
+# they need more of the console's direct (GPU) memory than it has, and the game stops when it
+# runs out (Statik at 280% entering a level). The emulator gives it this much more (MB).
+function Get-ExtraMemory([string]$scale) {
+    switch ($scale) {
+        "200" { return 512 }
+        "220" { return 768 }
+        "240" { return 1024 }
+        "260" { return 1536 }
+        "280" { return 2048 }
+        "300" { return 2560 }
+    }
+    return 0
+}
 function Get-EyeSize([string]$scale, [bool]$pro) {
     $percent = $(if ($scale -eq "game") { $(if ($pro) { 180 } else { 145 }) } else { [int]$scale })
     return ([string][math]::Round(960 * $percent / 100) + "x" + [string][math]::Round(1080 * $percent / 100))
@@ -968,6 +982,11 @@ $frameRateChosen = Get-FrameRate
 $resolutionChosen = Get-ResolutionScale
 $proChosen = (Setting "pro" "1") -ne "0"
 Set-EngineSettings $gameFolder $frameRateChosen $resolutionChosen $proChosen
+# (An SHADPS4_EXTRA_DMEM_MB of the player's own, or more in config.json, stays.)
+if (-not $env:SHADPS4_EXTRA_DMEM_MB) {
+    $extraMemory = Get-ExtraMemory $resolutionChosen
+    if ($extraMemory -gt 0) { $env:SHADPS4_EXTRA_DMEM_MB = [string]$extraMemory }
+}
 
 # --- what is there ----------------------------------------------------------------------------
 Say "Statik: Institute of Retention - PC VR" "Cyan"

@@ -88,6 +88,12 @@ export SHADPS4_XR_PAUSE=$([[ $(setting pause 0) == 1 ]] && echo 1 || echo 0)
 export SHADPS4_VR_SHARPEN=$(setting sharpen 0.3)
 export SHADPS4_XR_WAIT=$(setting wait 30)
 export SHADPS4_NEO_MODE=$([[ $pro == 0 ]] && echo 0 || echo 1)
+# More direct (GPU) memory for a picture sharper than the game's own (as pc-vr/launch.ps1).
+case $resolution in
+  200) export SHADPS4_EXTRA_DMEM_MB=512 ;; 220) export SHADPS4_EXTRA_DMEM_MB=768 ;;
+  240) export SHADPS4_EXTRA_DMEM_MB=1024 ;; 260) export SHADPS4_EXTRA_DMEM_MB=1536 ;;
+  280) export SHADPS4_EXTRA_DMEM_MB=2048 ;; 300) export SHADPS4_EXTRA_DMEM_MB=2560 ;;
+esac
 export SHADPS4_XR_TWO_HANDS=$([[ $(setting two_hands 1) == 0 ]] && echo 0 || echo 1)
 export SHADPS4_XR_RIGHT_STICK=$(setting right_stick both)
 export SHADPS4_XR_BOX_DEPTH=$(setting box_depth 8)
